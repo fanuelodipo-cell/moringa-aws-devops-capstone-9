@@ -1,0 +1,36 @@
+name: Project Capstone 9 - Secure AWS OIDC Deployment
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to encrypted S3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::325657596892:role/DevOpsEngineer
+          aws-region: eu-west-2
+
+      - name: Verify assumed identity
+        run: aws sts get-caller-identity
+
+      - name: Create deployment artifact
+        run: |
+          echo "Project Capstone 9 - OIDC deployment successful" > deployment.txt
+
+      - name: Upload artifact to encrypted S3 bucket
+        run: |
+          aws s3 cp deployment.txt \
+            s3://week9-github-deploy-325657596892-eu-west-2/artifacts/project-capstone-9-deployment.txt \
+            --region eu-west-2
