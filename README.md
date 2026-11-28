@@ -1,109 +1,99 @@
-﻿# Moringa AWS DevOps Capstone Project 4
-## Multi-Account, Automated, and Governed Cloud Platform
+# Moringa AWS DevOps Capstone Project 9
 
-This project demonstrates Infrastructure as Code (IaC), runtime configuration from AWS Systems Manager Parameter Store, AWS Lambda, AWS Step Functions, and automated deployment through GitHub and AWS CodePipeline.
+## Secure, Automated, Multi-Account Cloud Platform
 
-## Architecture
+This project focuses on building a secure and automated AWS cloud platform using identity federation, encryption, monitoring, incident response, and automated deployment.
 
-1. **AWS CDK** defines the infrastructure in TypeScript.
-2. **AWS Systems Manager Parameter Store** stores the greeting at `/app/config/greeting`.
-3. **AWS Lambda** retrieves the parameter at runtime using the AWS SDK.
-4. **AWS IAM** grants the Lambda function least-privilege access using `ssm:GetParameter` for the specific parameter.
-5. **AWS Step Functions** runs the workflow, invokes Lambda, retries eligible failures, and handles errors.
-6. **GitHub and AWS CodePipeline** automate deployment from the `main` branch.
+**AWS Region:** `eu-west-2` (Europe/London)
 
-## Project Structure
+## Project Objectives
+
+- Configure secure GitHub Actions access to AWS using OpenID Connect (OIDC), without storing long-lived AWS credentials in GitHub.
+- Apply IAM least-privilege permissions and a permissions boundary.
+- Store deployment artifacts in an S3 bucket protected by encryption and S3 Block Public Access.
+- Use AWS security services to detect and respond to security findings.
+- Implement automated incident response using EventBridge, Step Functions, Lambda, SNS, and S3 evidence storage.
+- Implement governance, compliance monitoring, and application protection controls.
+
+## Repository Structure
 
 - `bin/` — CDK application entry point.
 - `lib/` — CDK infrastructure definitions.
 - `lambda/` — Lambda function source code.
 - `test/` — CDK test files.
-- `screenshots/` — AWS deployment and execution evidence.
+- `screenshots/` — Project evidence screenshots.
 - `buildspec.yml` — Build and validation instructions.
 - `deploy-buildspec.yml` — CDK deployment instructions.
 
-## Configuration
+## Secure CI/CD and Identity Federation
 
-The CDK stack creates this SSM String parameter:
+The project uses GitHub Actions and AWS IAM OIDC federation.
 
-- **Name:** `/app/config/greeting`
-- **Value:** `Hello from Capstone 4!`
+The IAM role `DevOpsEngineer` is configured to trust the GitHub repository:
 
-The Lambda function reads the parameter name from the `PARAMETER_NAME` environment variable and retrieves its value at runtime.
+`fanuelodipo-cell/moringa-aws-devops-capstone-9`
 
-## Step Functions Workflow
+The trust policy restricts access to the `main` branch and requires the AWS STS audience.
 
-The workflow contains these states:
+The role has an inline deployment policy for uploading artifacts to the deployment bucket and using the configured AWS KMS key. A permissions boundary is attached to restrict destructive S3 actions.
 
-1. `StartWorkflow` — starts the workflow.
-2. `ReadGreetingFromSSM` — invokes the Lambda function, with retry and error-handling configuration.
-3. `HandleGreetingFailure` — handles a caught failure after retries.
+### Deployment Artifact Storage
 
-**Execution result:** Succeeded.
+**S3 bucket:**
 
-### Step Functions execution graph
+`week9-github-deploy-325657596892-eu-west-2`
 
-![Step Functions execution graph](screenshots/execution-graph.png)
+The bucket is configured with:
 
-### Step Functions execution status
+- S3 Block Public Access enabled.
+- Default server-side encryption using AWS KMS.
+- S3 Bucket Key enabled.
 
-![Step Functions execution status](screenshots/execution-status.png)
+The GitHub Actions deployment workflow and its successful execution will be documented here after verification.
 
-### Step Functions event history
+## Automated Incident Response
 
-![Step Functions execution event history](screenshots/execution-event-history.png)
+The incident-response workflow connects:
 
-## Lambda and CloudWatch Logs
+1. Amazon GuardDuty
+2. Amazon EventBridge
+3. AWS Step Functions
+4. AWS Lambda
+5. Amazon SNS
+6. Amazon S3 evidence storage
 
-The Lambda function successfully retrieved the greeting from AWS Systems Manager Parameter Store.
+A test execution completed successfully in Step Functions. The workflow processed a finding, published an alert, and stored evidence in S3 using AWS KMS encryption.
 
-**Verified log message:**
+**Important:** The recorded test execution reported that the EC2 isolation attempt failed. Successful workflow execution does not, by itself, demonstrate successful instance isolation.
 
-`Retrieved greeting from SSM: Hello from Capstone 4!`
+## Existing CDK Application Components
 
-![Lambda CloudWatch logs](screenshots/lambda-cloudwatch-logs.png)
+The repository also contains an existing CDK application with:
 
-## CI/CD Deployment Pipeline
+- AWS Systems Manager Parameter Store.
+- AWS Lambda runtime configuration retrieval.
+- AWS Step Functions retry and error handling.
+- AWS CodePipeline and CodeBuild deployment specifications.
 
-The GitHub-connected AWS CodePipeline is named `capstone-4-pipeline`.
-
-- **Source:** GitHub repository, `main` branch.
-- **Build:** AWS CodeBuild runs the build, tests, and CDK synthesis.
-- **Deploy:** AWS CodeBuild runs the CDK deployment build specification.
-- **Latest verified execution:** `46f29586`
-- **Execution status:** Succeeded.
-- **AWS Region:** `eu-west-2` (Europe/London).
-
-All three pipeline stages completed successfully.
-
-![Successful CodePipeline execution](screenshots/codepipeline-success.png)
+These components and their earlier deployment evidence originated from the previous project iteration. They are retained as existing repository content and are not presented as proof that all Project Capstone 9 requirements have been completed.
 
 ## Local Validation
 
 From the repository root, run:
 
-```powershell
+```bash
 npm.cmd install
 npm.cmd run build
 npm.cmd test
 npx.cmd cdk synth
 ```
 
-## Completion Checklist
+## Project Evidence
 
-- [x] CDK infrastructure defined in TypeScript.
-- [x] SSM parameter created.
-- [x] Lambda retrieves the SSM parameter at runtime.
-- [x] Least-privilege IAM permission defined.
-- [x] Step Functions workflow includes retry and catch handling.
-- [x] Local build and tests completed successfully.
-- [x] CDK synthesis completed successfully.
-- [x] GitHub-connected CodePipeline deployment succeeded.
-- [x] Step Functions execution succeeded.
-- [x] Lambda CloudWatch log verified.
-- [x] Required screenshots included.
+Screenshots and other evidence are maintained in the `screenshots/` directory.
+
+Evidence should demonstrate the actual AWS configuration, successful executions, deployment results, encryption settings, and security controls. Failed or incomplete tests should be identified accurately.
 
 ## Repository
 
-GitHub: https://github.com/fanuelodipo-cell/moringa-aws-devops-capstone-4
-
+GitHub: https://github.com/fanuelodipo-cell/moringa-aws-devops-capstone-9
